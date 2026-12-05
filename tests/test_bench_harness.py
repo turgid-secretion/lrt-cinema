@@ -19,15 +19,15 @@ def _encode(lin):
 
 
 def test_gate_blocks_trading_sharpness_for_fringe():
-    ref = {"mtf50p": 0.30, "fringe_max_mean": 2.0, "overshoot_pct": 3.0, "ca_area_px": 0.2}
+    ref = {"mtf50p": 0.30, "fringe_max_p99": 6.0, "overshoot_pct": 3.0, "ca_area_px": 0.2}
     # cleaner edge bought with blur: fringe better, sharpness 20 % worse
-    soft = {"mtf50p": 0.24, "fringe_max_mean": 0.3, "overshoot_pct": 0.0, "ca_area_px": 0.1}
+    soft = {"mtf50p": 0.24, "fringe_max_p99": 1.0, "overshoot_pct": 0.0, "ca_area_px": 0.1}
     res = gates.parity(soft, ref, gates.EDGE_GATES)
     assert not gates.all_pass(res)
-    assert not res["mtf50p"]["pass"] and res["fringe_max_mean"]["pass"]
-    sharp_dirty = {"mtf50p": 0.33, "fringe_max_mean": 4.0, "overshoot_pct": 3.0, "ca_area_px": 0.2}
+    assert not res["mtf50p"]["pass"] and res["fringe_max_p99"]["pass"]
+    sharp_dirty = {"mtf50p": 0.33, "fringe_max_p99": 12.0, "overshoot_pct": 3.0, "ca_area_px": 0.2}
     assert not gates.all_pass(gates.parity(sharp_dirty, ref, gates.EDGE_GATES))
-    both = {"mtf50p": 0.31, "fringe_max_mean": 1.0, "overshoot_pct": 2.0, "ca_area_px": 0.15}
+    both = {"mtf50p": 0.31, "fringe_max_p99": 5.0, "overshoot_pct": 2.0, "ca_area_px": 0.15}
     assert gates.all_pass(gates.parity(both, ref, gates.EDGE_GATES))
 
 

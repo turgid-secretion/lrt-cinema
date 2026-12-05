@@ -22,8 +22,12 @@ import math
 #                ("delta", d) => test <= ref + d (low) / test >= ref - d (high)
 EDGE_GATES = {
     "mtf50p": ("high", ("ratio", 0.95), 0.005),  # JUDGMENT
-    "fringe_max_mean": ("low", ("delta", 0.5), 0.2),  # C*ab, JUDGMENT
-    "fringe_max_p99": ("low", ("delta", 2.0), 0.5),  # C*ab, JUDGMENT
+    # Owner blind A/B session-1 (2026-12-05, 30 pairs, 7 decided): p99 edge
+    # chroma predicted 7/7 choices; differences <= 3.3 C* (p75 of "can't
+    # tell" pairs) went unseen, the smallest decided one was 7.2. The MEAN
+    # agreed on only 3/7 (CA articles: lower mean, higher p99), so it is
+    # reported but not gated. Small n: re-fit after the next session.
+    "fringe_max_p99": ("low", ("delta", 3.3), 1.0),  # C*ab, OWNER-FIT (n=7)
     "overshoot_pct": ("low", ("delta", 5.0), 1.0),  # JUDGMENT
     "ca_area_px": ("low", ("delta", 0.1), 0.03),  # JUDGMENT
 }
