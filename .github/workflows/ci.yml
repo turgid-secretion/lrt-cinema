@@ -42,7 +42,7 @@ jobs:
           # [gpu] pulls mlx ONLY on the Apple-Silicon runner (env marker; no-op
           # on Linux), so tests/test_accel_mlx.py runs the Metal GPU equivalence
           # check on macos-14 and skips elsewhere.
-          python -m pip install -e '.[dev,fast,gpu]'
+          python -m pip install -e '.[dev,fast,gpu,demosaic]'
 
       - name: Ruff
         run: ruff check .

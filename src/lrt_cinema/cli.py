@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from lrt_cinema import __version__
+from lrt_cinema import scope as _scope
 from lrt_cinema.dcp import (
     DCPProfile,
     auto_detect_profile,
@@ -103,7 +104,23 @@ def _build_parser() -> argparse.ArgumentParser:
     inspect.add_argument("--input", required=True, type=Path)
     inspect.add_argument("--show-fields", action="store_true")
 
+    sub.add_parser(
+        "scope",
+        help=(
+            "Print the supported-settings contract: which Lightroom/LRT XMP "
+            "settings are validated, approximate, not applied, or refused."
+        ),
+    )
+
     render = sub.add_parser("render", help="Render an LRT sequence.")
+    render.add_argument(
+        "--allow-unsupported", dest="allow_unsupported", action="store_true",
+        help=(
+            "Render even when the XMPs carry settings lrt-cinema cannot reproduce "
+            "(crop, lens corrections, Dehaze, local masks, ...). The output will "
+            "NOT match Lightroom. See `lrt-cinema scope`."
+        ),
+    )
     render.add_argument(
         "--input", required=True, type=Path,
         help="Folder containing source RAW frames + LRT XMP sidecars.",
@@ -722,6 +739,11 @@ def _cmd_inspect(args: argparse.Namespace) -> int:
             if count:
                 applied = " (applied, translated)" if name in _HLSH_TRANSLATED_FIELDS else ""
                 out.write(f"  - {name}: set on {count} of {kf_count} keyframes{applied}\n")
+
+    audit = _scope.audit_sequence(args.input, seq.source_frames)
+    report = _scope.format_audit(audit, n_frames)
+    out.write("\nSupported-settings check (see `lrt-cinema scope`):\n")
+    out.write(report if report else "  all settings are within the validated contract\n")
     return 0
 
 
@@ -816,6 +838,28 @@ def _cmd_render(args: argparse.Namespace) -> int:
         )
         return 2
     to_frame = args.to_frame if args.to_frame is not None else seq.frame_count()
+
+    # Supported-settings contract (scope.py): refuse settings we cannot render
+    # rather than silently dropping them; warn on approximate / not-applied ones.
+    audit = _scope.audit_sequence(
+        args.input, seq.source_frames, range(args.from_frame, to_frame),
+    )
+    report = _scope.format_audit(audit, to_frame - args.from_frame)
+    if report:
+        sys.stderr.write(report)
+    if audit.unsupported and not args.allow_unsupported:
+        sys.stderr.write(
+            "error: these XMPs use settings lrt-cinema cannot reproduce, so the "
+            "render would not match Lightroom. Remove them in Lightroom/LRT, or "
+            "pass --allow-unsupported to render anyway. Run `lrt-cinema scope` "
+            "for the full list.\n",
+        )
+        return 3
+    if audit.unsupported:
+        sys.stderr.write(
+            "warning: --allow-unsupported: rendering WITHOUT the unsupported "
+            "settings listed above.\n",
+        )
 
     dcp_path, info_msg = _resolve_dcp(args, args.input / seq.source_frames[0])
     sys.stderr.write(info_msg)
@@ -996,6 +1040,9 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_render(args)
     if args.command == "inspect":
         return _cmd_inspect(args)
+    if args.command == "scope":
+        sys.stdout.write(_scope.format_contract())
+        return 0
     parser.error(f"Unknown command: {args.command}")
     return 2
 
