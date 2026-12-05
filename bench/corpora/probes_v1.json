@@ -1,0 +1,108 @@
+{
+ "name": "probes-v1",
+ "grid": [
+  4016,
+  6016
+ ],
+ "note": "Round-2 single-slider probes + two production frames vs fresh LR Classic 14.5.1 exports (CLAIMS.md). Paths relative to the fixtures root.",
+ "cases": [
+  {
+   "id": "DSC_4053",
+   "raw": "production/nef/DSC_4053.NEF",
+   "xmp": "production/xmp/DSC_4053.xmp",
+   "ref": "production/lr-export/DSC_4053.tif",
+   "family": "full"
+  },
+  {
+   "id": "DSC_4302",
+   "raw": "rawmakase-bakeoff/src/DSC_4302.NEF",
+   "xmp": "production/xmp/DSC_4302.xmp",
+   "ref": "production/lr-export/DSC_4302.tif",
+   "family": "full"
+  },
+  {
+   "id": "CALHIM50",
+   "raw": "production/calibration/round2/CALHIM50_4053.NEF",
+   "xmp": "production/calibration/round2/CALHIM50_4053.xmp",
+   "ref": "production/calibration/round2/CALHIM50_4053.tif",
+   "family": "full"
+  },
+  {
+   "id": "CALHIM100",
+   "raw": "production/calibration/round2/CALHIM100_4053.NEF",
+   "xmp": "production/calibration/round2/CALHIM100_4053.xmp",
+   "ref": "production/calibration/round2/CALHIM100_4053.tif",
+   "family": "full"
+  },
+  {
+   "id": "CALSH50",
+   "raw": "production/calibration/round2/CALSH50_4053.NEF",
+   "xmp": "production/calibration/round2/CALSH50_4053.xmp",
+   "ref": "production/calibration/round2/CALSH50_4053.tif",
+   "family": "full"
+  },
+  {
+   "id": "CALSH100",
+   "raw": "production/calibration/round2/CALSH100_4053.NEF",
+   "xmp": "production/calibration/round2/CALSH100_4053.xmp",
+   "ref": "production/calibration/round2/CALSH100_4053.tif",
+   "family": "full"
+  },
+  {
+   "id": "CALCON50",
+   "raw": "production/calibration/round2/CALCON50_4053.NEF",
+   "xmp": "production/calibration/round2/CALCON50_4053.xmp",
+   "ref": "production/calibration/round2/CALCON50_4053.tif",
+   "family": "full"
+  },
+  {
+   "id": "CALCONM50",
+   "raw": "production/calibration/round2/CALCONM50_4053.NEF",
+   "xmp": "production/calibration/round2/CALCONM50_4053.xmp",
+   "ref": "production/calibration/round2/CALCONM50_4053.tif",
+   "family": "full"
+  },
+  {
+   "id": "CALBL50",
+   "raw": "production/calibration/round2/CALBL50_4053.NEF",
+   "xmp": "production/calibration/round2/CALBL50_4053.xmp",
+   "ref": "production/calibration/round2/CALBL50_4053.tif",
+   "family": "full"
+  },
+  {
+   "id": "CALBLM50",
+   "raw": "production/calibration/round2/CALBLM50_4053.NEF",
+   "xmp": "production/calibration/round2/CALBLM50_4053.xmp",
+   "ref": "production/calibration/round2/CALBLM50_4053.tif",
+   "family": "full"
+  },
+  {
+   "id": "CALWH50",
+   "raw": "production/calibration/round2/CALWH50_4053.NEF",
+   "xmp": "production/calibration/round2/CALWH50_4053.xmp",
+   "ref": "production/calibration/round2/CALWH50_4053.tif",
+   "family": "full"
+  },
+  {
+   "id": "CALWHM50",
+   "raw": "production/calibration/round2/CALWHM50_4053.NEF",
+   "xmp": "production/calibration/round2/CALWHM50_4053.xmp",
+   "ref": "production/calibration/round2/CALWHM50_4053.tif",
+   "family": "full"
+  },
+  {
+   "id": "CALHSLBLU",
+   "raw": "production/calibration/round2/CALHSLBLU_4053.NEF",
+   "xmp": "production/calibration/round2/CALHSLBLU_4053.xmp",
+   "ref": "production/calibration/round2/CALHSLBLU_4053.tif",
+   "family": "full"
+  },
+  {
+   "id": "CALCGSH",
+   "raw": "production/calibration/round2/CALCGSH_4053.NEF",
+   "xmp": "production/calibration/round2/CALCGSH_4053.xmp",
+   "ref": "production/calibration/round2/CALCGSH_4053.tif",
+   "family": "full"
+  }
+ ]
+}
