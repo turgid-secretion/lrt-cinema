@@ -70,6 +70,7 @@ def test_neutral_xmp_has_pinned_settings():
 
 
 def test_calibration_make_and_fit(tmp_path):
+    pytest.importorskip("PIL")  # optional: only the HTML session needs it
     tifffile = pytest.importorskip("tifffile")
     from scipy.special import erf
 
