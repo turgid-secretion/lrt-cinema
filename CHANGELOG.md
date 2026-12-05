@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased] — v0.8 prep
 
 ### Added
+- **Supported-settings contract** (`src/lrt_cinema/scope.py`): every
+  `crs:` setting in the sidecars is classified as validated / approximate /
+  not applied / unsupported / metadata. `render` now REFUSES (exit 3) when the
+  XMPs carry settings we cannot reproduce — crop, lens profile, transform,
+  Dehaze, vignette, B&W, parametric or per-channel curves, local masks other
+  than LRT's internal exposure masks, spot removal, creative looks, pre-PV2012
+  process versions — unless `--allow-unsupported`. Approximate, not-applied and
+  unrecognized settings are warned once per render with frame counts.
+  `inspect` prints the same check; new `lrt-cinema scope` prints the contract.
+  Previously these were dropped silently.
+
+### Fixed
+- CI: `tests/test_hotpixels.py` imported `_FakeRaw` from a sibling test module
+  by bare name (fails under pytest's package import); the menon-based
+  `test_fc_suppress` end-to-end test now skips cleanly without the optional
+  `colour-demosaicing`, and CI installs the `[demosaic]` extra so it runs there.
 - **H/S translation v5: bilateral-grid tone driver** (owner round-4:
   v4 refuted as a measurement-averaging artifact — bright halos with
   dark anti-halos cancelling in regional means). Structure-sensitive

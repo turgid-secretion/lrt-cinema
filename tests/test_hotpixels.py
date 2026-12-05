@@ -100,9 +100,8 @@ def test_strength_zero_is_noop_and_validation():
 
 
 def test_pipeline_cfa_path_routes_hotpixels():
-    from test_ca_correct import _FakeRaw
-
     from lrt_cinema.pipeline import _cfa_demosaic
+    from tests.test_ca_correct import _FakeRaw
 
     rng = np.random.default_rng(7)
     base = (rng.random((256, 256)).astype(np.float32) * 0.02 + 0.05)

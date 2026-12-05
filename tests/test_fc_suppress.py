@@ -94,7 +94,8 @@ def test_suppression_measurably_reduces_invented_chroma_end_to_end():
     at the production setting (3 passes + blur) must cut that invented
     chroma by ≥25 %; G must be byte-identical; and a clean neutral step
     edge must pass through suppression unchanged (no resolution cost)."""
-    from colour_demosaicing import demosaicing_CFA_Bayer_Menon2007
+    demosaicing = pytest.importorskip("colour_demosaicing")
+    demosaicing_CFA_Bayer_Menon2007 = demosaicing.demosaicing_CFA_Bayer_Menon2007
 
     rng = np.random.default_rng(20260612)
     h = w = 128
