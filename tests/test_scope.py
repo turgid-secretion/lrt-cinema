@@ -198,3 +198,24 @@ def test_every_rule_has_a_note_and_known_support():
     for name, rule in scope.RULES.items():
         assert rule.note, name
         assert rule.support in Support
+
+
+def test_production_shaped_lrt_sidecar_flags_only_nr_and_sharpening():
+    """Every attribute of the owner's 5,033-frame LRT 7.5.3 sequence (census
+    2026-12-05): the contract must flag only colour NR (not applied) and
+    Sharpness (approximate) — no false refusals from LRT's scaffold masks
+    (LocalToningHue=230) or ColorGradeBlending=0."""
+    audit = scope.Audit()
+    scope.audit_file(FIXTURES / "production_like_lrt753.xmp", 0, audit)
+    reported = {(f.key, f.support) for f in audit.findings.values()
+                if f.support is not Support.VALIDATED}
+    assert reported == {("ColorNoiseReduction", Support.NOT_APPLIED),
+                        ("Sharpness", Support.APPROXIMATE)}
+
+
+def test_production_shaped_sidecar_still_parses():
+    from lrt_cinema.xmp_parser import parse_xmp_file
+    ops, _, _, rating, mask_offsets = parse_xmp_file(FIXTURES / "production_like_lrt753.xmp")
+    assert (ops.temperature_k, ops.tint, ops.sharpness) == (4034, 20, 25.0)
+    assert rating == 0
+    assert mask_offsets == [("deflicker", -0.01383794)]

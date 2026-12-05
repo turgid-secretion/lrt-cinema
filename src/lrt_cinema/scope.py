@@ -143,20 +143,22 @@ RULES: dict[str, Rule] = {
     "ParametricHighlightSplit": _r(U, "parametric tone curve is not applied", 75.0),
     "HDREditMode": _r(U, "HDR editing mode is not supported"),
     # --- colour grading (Split Toning aliases onto Color Grade) -------------------
-    "SplitToningShadowHue": _r(A, "Color Grade: shadows measured dE 17.9 vs Lightroom"),
     "SplitToningShadowSaturation": _r(A, "Color Grade: shadows measured dE 17.9 vs Lightroom"),
-    "SplitToningHighlightHue": _r(A, "Color Grade: not yet measured against Lightroom"),
     "SplitToningHighlightSaturation": _r(A, "Color Grade: not yet measured against Lightroom"),
-    "SplitToningBalance": _r(A, "Color Grade: not yet measured against Lightroom"),
-    "ColorGradeBlending": _r(A, "Color Grade: not yet measured against Lightroom", 50.0),
     **{
         f"ColorGrade{w}{c}": _r(A, "Color Grade: not yet measured against Lightroom")
         for w in ("Shadow", "Midtone", "Highlight", "Global")
         for c in ("Hue", "Sat", "Lum")
     },
-    "ColorGradeShadowHue": _r(A, "Color Grade: shadows measured dE 17.9 vs Lightroom"),
     "ColorGradeShadowSat": _r(A, "Color Grade: shadows measured dE 17.9 vs Lightroom"),
-    "ColorGradeBalance": _r(A, "Color Grade: not yet measured against Lightroom"),
+    # Hue, Blending and Balance have no effect while every wheel's Sat/Lum is 0
+    # (production LRT XMPs carry ColorGradeBlending="0", not LR's UI default 50),
+    # so they never trigger on their own; the Sat/Lum fields above do.
+    **{name: _r(M, "rides with the Color Grade saturation/luminance fields", None)
+       for name in ("ColorGradeShadowHue", "ColorGradeMidtoneHue", "ColorGradeHighlightHue",
+                    "ColorGradeGlobalHue", "ColorGradeBlending", "ColorGradeBalance",
+                    "SplitToningShadowHue", "SplitToningHighlightHue",
+                    "SplitToningBalance")},
     # --- HSL ------------------------------------------------------------------
     **{
         f"{kind}Adjustment{band}": _r(
@@ -198,7 +200,7 @@ RULES: dict[str, Rule] = {
         "SDRShadows", "SDRWhites", "SDRBlend", "HDRMaxValue",
         "What", "CorrectionName", "CorrectionAmount", "CorrectionActive",
         "CorrectionSyncID", "CorrectionReferenceX", "CorrectionReferenceY",
-        "RangeMaskMapInfo",
+        "RangeMaskMapInfo", "CurveRefineSaturation",
     )},
     "CameraProfile": _r(M, "profile comes from --dcp / auto-detect (Camera Standard first)",
                         None),
@@ -229,7 +231,9 @@ _LOCAL_CONTAINERS = (
     "CircularGradientBasedCorrections", "PaintBasedCorrections", "DepthBasedCorrections",
 )
 # Local* attributes whose neutral value is not 0 (exempt from the non-zero test).
-_LOCAL_NONZERO_DEFAULTS = frozenset({"LocalCurveRefineSaturation"})
+# LocalToningHue only acts with LocalToningSaturation; LRT 7.5 scaffold masks
+# carry LocalToningHue="230" with zero saturation (5,033-frame census, 2026-12-05).
+_LOCAL_NONZERO_DEFAULTS = frozenset({"LocalCurveRefineSaturation", "LocalToningHue"})
 
 
 @dataclass
