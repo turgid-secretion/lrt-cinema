@@ -97,3 +97,23 @@ def test_calibration_make_and_fit(tmp_path):
     (tmp_path / "a.json").write_text(json.dumps({"0": sharp_side}))
     res = calibrate.fit(sess, tmp_path / "a.json")
     assert res["mtf50p"]["agreement"] == 1.0
+
+
+def test_clipped_edge_is_flagged_and_mtf_not_gated():
+    from scipy.special import erf
+
+    h, w = 320, 112
+    yy, xx = np.mgrid[0:h, 0:w].astype(float)
+    d = (xx - w / 2) * np.cos(np.deg2rad(5)) - (yy - h / 2) * np.sin(np.deg2rad(5))
+    lin = 0.01 + 3.0 * 0.5 * (1 + erf(d / (0.8 * np.sqrt(2))))  # bright side 3x over white
+    m = edges.edge_metrics(_encode(np.repeat(lin[..., None], 3, -1)))
+    assert m["bright_clipped"]
+    res = gates.parity(m, {**m, "mtf50p": 10.0}, gates.EDGE_GATES)
+    assert res["mtf50p"]["pass"] and "clipped" in res["mtf50p"]["note"]
+
+
+def test_sharp25_cases_point_at_their_own_reference():
+    c = articles.build_corpus((4032, 6032))
+    sharp = [x for x in c["cases"] if x["id"].endswith("__sharp25")]
+    assert len(sharp) == len(articles.NEW_ARTICLES)
+    assert all("lr-bench-v1-sharp25" in x["ref"] for x in sharp)

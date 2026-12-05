@@ -187,6 +187,11 @@ def edge_metrics(rgb: np.ndarray, *, roi_center_from_image_center: float | None 
         "plateau_chroma": float(C[far].mean()),
         "edge_angle_deg": float(np.degrees(np.arctan(geo.a))),
     }
+    # A bright side at display white means clipping steepened the ESF: MTF
+    # then reports the clip, not optical/demosaic sharpness (ISO 12233 assumes
+    # a linear, unclipped edge). Flag it; gates skip MTF on such edges.
+    out["bright_clipped"] = bool(np.percentile(rgb[geo.dist * (1 if geo.bright_positive else -1)
+                                                   > PLATEAU_PX], 50) >= 0.995)
     out["fringe_max_mean"] = max(out["fringe_dark"]["mean"], out["fringe_bright"]["mean"])
     out["fringe_max_p99"] = max(out["fringe_dark"]["p99"], out["fringe_bright"]["p99"])
     if roi_center_from_image_center:

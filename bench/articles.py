@@ -18,6 +18,8 @@ at WhiteLevel), so every engine reads a genuine D750 DNG:
                              B shrunk about the frame centre), the real-lens
                              case: CA + demosaic + clipping together.
   slantededge_ca             sub-clip (0.7) version of the CA article.
+  edge_035                   sub-clip, no CA: the clean sharpness reading
+                             (clipped edges invalidate MTF; see edges.py).
 
 The scene is optically blurred before sampling (Gaussian PSF, sigma
 ``blur_px``; a printed chart is never infinitely sharp), computed
@@ -56,6 +58,10 @@ NEW_ARTICLES: dict[str, dict] = {
     "clipedge_400": {"field": "edgebands", "hi": 4.0, "ca": 0.0, "blur_px": 0.6},
     "clipedge_ca_150": {"field": "edgebands", "hi": 1.5, "ca": 4.0e-4, "blur_px": 0.6},
     "slantededge_ca": {"field": "edgebands", "hi": 0.7, "ca": 4.0e-4, "blur_px": 0.6},
+    # Sharpness reference: well below display white, no CA. The clip-edge
+    # articles saturate the display, which invalidates MTF there (first Mac
+    # run 2026-12-05: clipedge MTF50P up to 0.69 c/p, above Nyquist).
+    "edge_035": {"field": "edgebands", "hi": 0.35, "ca": 0.0, "blur_px": 0.6},
 }
 
 # Develop settings every engine AND Lightroom must use for the articles:
@@ -87,8 +93,21 @@ NEUTRAL_SETTINGS = {
 }
 
 
-def neutral_xmp() -> str:
-    attrs = "\n".join(f'   crs:{k}="{v}"' for k, v in NEUTRAL_SETTINGS.items())
+# Production capture sharpening (the DSC_4053 XMP: Sharpness 25, radius 1.0,
+# detail 25). The owner's sharpness observation was on production renders;
+# with Sharpness 0 the articles measure demosaic sharpness only.
+SHARPEN25_SETTINGS = {
+    **NEUTRAL_SETTINGS,
+    "Sharpness": "25",
+    "SharpenRadius": "1.0",
+    "SharpenDetail": "25",
+    "SharpenEdgeMasking": "0",
+}
+
+
+def neutral_xmp(settings: dict | None = None) -> str:
+    settings = settings or NEUTRAL_SETTINGS
+    attrs = "\n".join(f'   crs:{k}="{v}"' for k, v in settings.items())
     return (
         '<x:xmpmeta xmlns:x="adobe:ns:meta/">\n'
         ' <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">\n'
@@ -191,6 +210,16 @@ def build_corpus(raw_hw: tuple[int, int]) -> dict:
             "family": "edge", "truth_neutral": spec["ca"] == 0.0,
             "spec": spec, "rois": rois_for(raw_hw),
         })
+    # Same articles with production sharpening; LR reference = the same DNGs
+    # exported with the sharpen-25 preset into lr-bench-v1-sharp25/.
+    for name, spec in NEW_ARTICLES.items():
+        cases.append({
+            "id": f"{name}__sharp25", "raw": f"test-articles/{name}.dng",
+            "xmp": "test-articles/bench_sharpen25.xmp",
+            "ref": f"test-articles/lr-bench-v1-sharp25/{name}.tif",
+            "family": "edge", "truth_neutral": spec["ca"] == 0.0,
+            "spec": spec, "rois": rois_for(raw_hw),
+        })
     cases.append({
         "id": "slantededge", "raw": "test-articles/slantededge.dng", "xmp": xmp,
         "family": "edge", "truth_neutral": True, "rois": slantededge_rois(raw_hw),
@@ -223,6 +252,7 @@ def main(argv: list[str] | None = None) -> int:
     raw_hw = (layout.height, layout.width)
     ART.mkdir(parents=True, exist_ok=True)
     (ART / "bench_neutral.xmp").write_text(neutral_xmp())
+    (ART / "bench_sharpen25.xmp").write_text(neutral_xmp(SHARPEN25_SETTINGS))
     if a.what == "build":
         import rawpy
 

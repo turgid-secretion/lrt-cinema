@@ -35,11 +35,11 @@ from pathlib import Path
 
 import numpy as np
 
-from .articles import NEUTRAL_SETTINGS
+from .articles import NEUTRAL_SETTINGS, SHARPEN25_SETTINGS
 from .colorsci import compare_full
 from .imageio import read_render, sha256
 
-EXPECT = {"articles": NEUTRAL_SETTINGS}
+EXPECT = {"articles": NEUTRAL_SETTINGS, "articles-sharp25": SHARPEN25_SETTINGS}
 # Settings whose value LR may legitimately rewrite on export (version stamps)
 IGNORE = {"ProcessVersion"}
 

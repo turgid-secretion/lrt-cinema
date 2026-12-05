@@ -55,6 +55,9 @@ def parity(metrics: dict, ref_metrics: dict, gates: dict, floor: dict | None = N
         t, r = _get(metrics, path), _get(ref_metrics, path)
         if t is None or r is None:
             continue
+        if path.startswith("mtf") and (metrics.get("bright_clipped") or ref_metrics.get("bright_clipped")):
+            out[path] = {"test": t, "ref": r, "pass": True, "note": "clipped edge: MTF not valid"}
+            continue
         if not (math.isfinite(t) and math.isfinite(r)):
             # e.g. MTF50P of an ideal step never falls to 50 % below Nyquist
             out[path] = {"test": t, "ref": r, "pass": True, "note": "unmeasurable"}
