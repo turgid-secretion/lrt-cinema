@@ -17,6 +17,15 @@ Plan and rationale: <https://claude.ai/artifact/HVs8dfZpshrEoX3FmRJ4mY>
 | `calibrate.py` | blind A/B session for the owner; fits gate tolerances to their eyes |
 | `run.py` | render × score × gate → `scorecard.json` + generated `scorecard.md` |
 
+## Disk
+
+Renders are ~145 MB each. `bench.run` deletes each render after scoring
+unless `--keep-renders` (needed only for `bench.calibrate make`), and writes
+runs to `BENCH_OUT`, else the SanDisk drive when mounted
+(`/Volumes/SanDisk Extreme Pro 55AF Media/lrt-cinema-bench/runs`), else
+`~/lrt-cinema-fixtures/bench-runs`. Do not park large outputs on the Mac's
+internal disk.
+
 ## Runbook (owner's Mac)
 
 ```

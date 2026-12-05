@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
 from pathlib import Path
 
@@ -25,6 +26,13 @@ from .colorsci import compare_full
 from .edges import edge_metrics, roi
 from .engines import FIXTURES, EngineError, make_engine
 from .imageio import contract_report, read_render, registration_shift, sha256, to_common_grid
+
+# Bulky outputs go to the external drive when it is mounted (the Mac's
+# internal disk is nearly full; owner 2026-12-05). Override with BENCH_OUT.
+_SANDISK = Path("/Volumes/SanDisk Extreme Pro 55AF Media")
+BENCH_OUT = Path(os.environ.get("BENCH_OUT", "")) if os.environ.get("BENCH_OUT") else (
+    _SANDISK / "lrt-cinema-bench" / "runs" if _SANDISK.exists() else FIXTURES / "bench-runs"
+)
 
 
 def _resolve(p: str | None) -> Path | None:
@@ -61,7 +69,7 @@ def score_case(case: dict, rgb: np.ndarray, ref_rgb: np.ndarray | None) -> dict:
 def run(args: argparse.Namespace) -> dict:
     corpus = json.loads(Path(args.corpus).expanduser().read_text())
     out_dir = Path(args.out).expanduser() if args.out else (
-        FIXTURES / "bench-runs" / f"{dt.date.today().isoformat()}-{corpus['name']}"
+        BENCH_OUT / f"{dt.date.today().isoformat()}-{corpus['name']}"
     )
     out_dir.mkdir(parents=True, exist_ok=True)
     ref_root = _resolve(args.ref_dir or corpus.get("reference"))
@@ -111,7 +119,7 @@ def run(args: argparse.Namespace) -> dict:
             erec: dict = {}
             try:
                 cached = (
-                    not args.fresh and dst.exists() and prov_path.exists()
+                    not args.fresh and args.keep_renders and dst.exists() and prov_path.exists()
                     and json.loads(prov_path.read_text()).get("version") == version
                 )
                 if cached:
@@ -144,6 +152,11 @@ def run(args: argparse.Namespace) -> dict:
                     shift, _ = registration_shift(rgb, ref_rgb)
                     erec["registration_shift"] = list(shift)
                 erec["score"] = score_case(case, rgb, ref_rgb)
+                if not args.keep_renders:
+                    # renders are ~145 MB each and reproducible (engines are
+                    # byte-deterministic, checked with --repeat); keep only
+                    # the provenance + hash unless asked
+                    dst.unlink()
             except (EngineError, ValueError, OSError) as e:
                 erec["error"] = str(e)[-1500:]
                 print(f"[error] {eng.name} {case['id']}: {str(e)[:200]}")
@@ -231,6 +244,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ref-dir")
     ap.add_argument("--out")
     ap.add_argument("--fresh", action="store_true")
+    ap.add_argument("--keep-renders", action="store_true",
+                    help="keep rendered TIFFs (needed for bench.calibrate make); default deletes "
+                         "each render after scoring to save disk")
     ap.add_argument("--repeat", action="store_true",
                     help="render each case twice to measure run-to-run noise")
     ap.add_argument("--score-reference", action="store_true",
