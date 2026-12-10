@@ -1,0 +1,21 @@
+# Size budgets checked by tools/slopcheck.py (CI + pre-PR).
+# Budgets only go DOWN. Raising one fails CI unless a commit in the PR
+# carries the trailer "Budget-raise-approved: <link to owner's message>".
+# Reasons for a change go in that commit message, never in this file.
+
+[files]  # max bytes per file
+"CLAUDE.md" = 7044
+"CLAIMS.md" = 114_500
+"README.md" = 12_300
+"FIXTURES.md" = 3_400
+
+[dirs]  # max total bytes per directory tree
+"tools" = 599_000
+
+[commits]
+subject_max = 72
+body_max = 1_000
+files_max = 12
+
+[text]  # PR bodies, memory notes, handoff files
+max = 3_000
