@@ -87,6 +87,13 @@ The active repair plan lives at
    owner signs off on the ledger, not the diagram
    (`docs/REFERENCE_PIPELINE.md` §TARGET).
 
+## Write budget (CI-enforced, `tools/slopcheck.py`)
+
+Sizes in `slop-budgets.toml` only go down; raising one needs a
+`Budget-raise-approved: <owner message link>` trailer. Commits: subject ≤72,
+body ≤1000 chars, ≤12 files. PR body: only the template's 3 sections. Before
+adding prose, delete or shorten something; nothing goes in that wasn't asked.
+
 ## Build / test / git
 
 - `python3 -m pytest -q` — full suite (render/ΔE tests skip cleanly without
