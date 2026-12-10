@@ -50,6 +50,28 @@ jobs:
       - name: Pytest
         run: pytest -ra
 
+  slopcheck:
+    name: prose / size budgets
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Budgets (slop-budgets.toml; may only go down)
+        env:
+          BASE: origin/${{ github.base_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          python tools/slopcheck.py files
+          python tools/slopcheck.py ratchet "$BASE"
+          python tools/slopcheck.py commits "$BASE"
+          printf '%s' "$PR_BODY" > /tmp/pr_body.md
+          python tools/slopcheck.py text /tmp/pr_body.md --headings "What changed,Why,How verified"
+
   build:
     name: build sdist + wheel
     runs-on: ubuntu-24.04
